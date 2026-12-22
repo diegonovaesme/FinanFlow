@@ -33,6 +33,11 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <!-- Lucide Icons via CDN -->
   <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- SheetJS (Exportação Excel .xlsx) via CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <!-- jsPDF & AutoTable (Exportação PDF) via CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
   <style>
     body { font-family: 'Inter', sans-serif; }
     .fade-in { animation: fadeIn 0.25s ease-out; }
@@ -111,6 +116,19 @@
 
     <!-- Bottom Actions -->
     <div class="space-y-3 pt-4 border-t border-slate-200 dark:border-slate-800">
+      <!-- Seletor Rápido de Usuário Ativo -->
+      <div class="p-3 rounded-xl bg-slate-100/80 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/50 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-semibold text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
+            <i data-lucide="user-circle" class="w-3.5 h-3.5 text-indigo-500"></i>
+            Usuário Ativo
+          </span>
+          <button onclick="switchTab('cadastros'); switchCadastroSubtab('users');" class="text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">Gerenciar</button>
+        </div>
+        <select id="active-user-select" onchange="setActiveUser(this.value)" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        </select>
+      </div>
+
       <div class="p-3 rounded-xl bg-slate-100/80 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/50 text-xs space-y-1.5">
         <div class="flex items-center gap-1.5 font-semibold text-slate-700 dark:text-slate-200">
           <i data-lucide="hard-drive" class="w-3.5 h-3.5 text-indigo-500"></i>
@@ -144,6 +162,14 @@
         <p id="page-subtitle" class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">Acompanhe sua saúde financeira em tempo real</p>
       </div>
       <div class="flex flex-wrap items-center gap-2.5">
+        <button onclick="exportToExcel()" class="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl border border-emerald-200 dark:border-emerald-800/60 bg-emerald-50/70 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 text-xs font-semibold transition shadow-sm" title="Exportar Planilha Excel (.xlsx)">
+          <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">Excel (.xlsx)</span>
+        </button>
+        <button onclick="exportToPDF()" class="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl border border-rose-200 dark:border-rose-800/60 bg-rose-50/70 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-900/50 text-xs font-semibold transition shadow-sm" title="Exportar Relatório PDF">
+          <i data-lucide="file-text" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">PDF</span>
+        </button>
         <button onclick="restoreSampleData()" class="lg:hidden inline-flex items-center gap-2 px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-medium transition shadow-sm" title="Restaurar exemplo">
           <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
         </button>
@@ -293,8 +319,14 @@
         <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100 dark:border-slate-800">
           <div id="filtered-summary" class="text-xs text-slate-500 dark:text-slate-400">0 transações encontradas</div>
           <div class="flex flex-wrap items-center gap-2">
+            <button onclick="exportToExcel()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition shadow-sm">
+              <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i> Exportar Planilha (.xlsx)
+            </button>
+            <button onclick="exportToPDF()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition shadow-sm">
+              <i data-lucide="file-text" class="w-3.5 h-3.5"></i> Exportar PDF
+            </button>
             <button onclick="exportData('csv')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-              <i data-lucide="download" class="w-3.5 h-3.5"></i> Exportar CSV
+              <i data-lucide="download" class="w-3.5 h-3.5"></i> CSV
             </button>
             <button onclick="exportData('json')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800 transition">
               <i data-lucide="file-json" class="w-3.5 h-3.5"></i> Backup JSON
@@ -317,6 +349,7 @@
                 <th class="px-5 py-3.5">Descrição</th>
                 <th class="px-5 py-3.5">Categoria</th>
                 <th class="px-5 py-3.5">Conta / Carteira</th>
+                <th class="px-5 py-3.5">Usuário</th>
                 <th class="px-5 py-3.5 text-right">Valor</th>
                 <th class="px-5 py-3.5 text-right">Ações</th>
               </tr>
@@ -331,7 +364,7 @@
     <section id="tab-cadastros" class="tab-section hidden space-y-6 fade-in">
       <!-- Sub-tabs Bar -->
       <div class="flex flex-wrap items-center justify-between gap-3">
-        <div class="inline-flex p-1 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+        <div class="inline-flex flex-wrap p-1 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm gap-1">
           <button data-subtab="accounts" onclick="switchCadastroSubtab('accounts')" class="subtab-btn px-4 py-2 rounded-xl text-xs font-semibold transition flex items-center gap-2">
             <i data-lucide="landmark" class="w-3.5 h-3.5"></i>
             Contas / Carteiras
@@ -343,6 +376,10 @@
           <button data-subtab="recurring" onclick="switchCadastroSubtab('recurring')" class="subtab-btn px-4 py-2 rounded-xl text-xs font-semibold transition flex items-center gap-2">
             <i data-lucide="repeat" class="w-3.5 h-3.5"></i>
             Recorrências / Contas Fixas
+          </button>
+          <button data-subtab="users" onclick="switchCadastroSubtab('users')" class="subtab-btn px-4 py-2 rounded-xl text-xs font-semibold transition flex items-center gap-2">
+            <i data-lucide="users" class="w-3.5 h-3.5"></i>
+            Usuários
           </button>
         </div>
 
@@ -365,6 +402,11 @@
       <!-- Sub-tab: Recorrências / Contas Fixas -->
       <div id="subtab-recurring" class="subtab-section hidden space-y-4">
         <div id="recurring-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+
+      <!-- Sub-tab: Usuários -->
+      <div id="subtab-users" class="subtab-section hidden space-y-4">
+        <div id="users-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
       </div>
     </section>
 
@@ -429,62 +471,11 @@
           </div>
         </div>
 
-        <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closeModal('transaction-modal')" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800 transition">Cancelar</button>
-          <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition shadow-sm">Salvar</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- ========================== MODAL: CONTA / CARTEIRA ========================== -->
-  <div id="account-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
-    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl max-w-md w-full p-6 fade-in space-y-5">
-      <div class="flex items-center justify-between">
-        <h3 id="account-modal-title" class="font-bold text-lg">Nova Conta / Carteira</h3>
-        <button onclick="closeModal('account-modal')" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
-      </div>
-      <form onsubmit="saveAccount(event)" class="space-y-4">
-        <input type="hidden" id="acc-id">
         <div>
-          <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Nome da Conta</label>
-          <input type="text" id="acc-name" required placeholder="Ex: Nubank, Carteira, Investimentos..." class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Usuário Responsável</label>
+          <select id="tx-user" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
         </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Tipo</label>
-            <select id="acc-type" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
-              <option value="Conta Corrente">Conta Corrente</option>
-              <option value="Poupança">Poupança</option>
-              <option value="Cartão de Crédito">Cartão de Crédito</option>
-              <option value="Dinheiro">Dinheiro</option>
-              <option value="Investimento">Investimento</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Saldo Inicial (R$)</label>
-            <input type="number" id="acc-initial" step="0.01" required value="0" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
-          </div>
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Cor</label>
-            <input type="color" id="acc-color" value="#6366f1" class="w-full h-10 p-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 cursor-pointer">
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Ícone</label>
-            <select id="acc-icon" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
-              <option value="landmark">Banco</option>
-              <option value="wallet">Carteira</option>
-              <option value="credit-card">Cartão</option>
-              <option value="banknote">Dinheiro</option>
-              <option value="trending-up">Investimento</option>
-              <option value="piggy-bank">Cofrinho</option>
-            </select>
-          </div>
-        </div>
+
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" onclick="closeModal('account-modal')" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800 transition">Cancelar</button>
           <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition">Salvar Conta</button>
@@ -600,6 +591,52 @@
     </div>
   </div>
 
+  <!-- ========================== MODAL: USUÁRIO ========================== -->
+  <div id="user-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl max-w-md w-full p-6 fade-in space-y-5">
+      <div class="flex items-center justify-between">
+        <h3 id="user-modal-title" class="font-bold text-lg">Novo Usuário</h3>
+        <button onclick="closeModal('user-modal')" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form onsubmit="saveUser(event)" class="space-y-4">
+        <input type="hidden" id="usr-id">
+        <div>
+          <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Nome Completo</label>
+          <input type="text" id="usr-name" required placeholder="Ex: Ana Paula Souza" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">E-mail</label>
+          <input type="email" id="usr-email" required placeholder="Ex: ana@email.com" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Perfil / Função</label>
+            <select id="usr-role" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="Administrador">Administrador</option>
+              <option value="Membro">Membro</option>
+              <option value="Familiar">Familiar</option>
+              <option value="Convidado">Convidado</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Cor do Avatar</label>
+            <input type="color" id="usr-color" value="#6366f1" class="w-full h-10 p-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 cursor-pointer">
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <input type="checkbox" id="usr-active" checked class="w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+          <label for="usr-active" class="text-xs font-medium text-slate-600 dark:text-slate-300">Usuário ativo</label>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('user-modal')" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800 transition">Cancelar</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition">Salvar Usuário</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Application Script -->
   <script>
     const STORAGE_KEY = 'finanflow_state_v2';
@@ -641,6 +678,11 @@
 
       return {
         theme: 'dark',
+        activeUserId: 'usr_admin',
+        users: [
+          { id: 'usr_admin', name: 'Usuário Principal', email: 'principal@finanflow.app', role: 'Administrador', color: '#6366f1', active: true },
+          { id: 'usr_fam1', name: 'Familiar', email: 'familiar@finanflow.app', role: 'Familiar', color: '#10b981', active: true },
+        ],
         accounts: [
           { id: 'acc_nubank', name: 'Nubank', type: 'Conta Corrente', initialBalance: 1200, color: '#820ad1', icon: 'landmark' },
           { id: 'acc_itau', name: 'Itaú', type: 'Conta Corrente', initialBalance: 2500, color: '#ec7000', icon: 'landmark' },
@@ -698,6 +740,14 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           state = JSON.parse(raw);
+          if (!Array.isArray(state.users) || state.users.length === 0) {
+            state.users = [
+              { id: 'usr_admin', name: 'Usuário Principal', email: 'principal@finanflow.app', role: 'Administrador', color: '#6366f1', active: true }
+            ];
+          }
+          if (!state.activeUserId) {
+            state.activeUserId = state.users[0].id;
+          }
         } else {
           state = buildDefaultState();
           saveState();
@@ -813,7 +863,8 @@
       const labels = {
         accounts: 'Nova Conta',
         categories: 'Nova Categoria',
-        recurring: 'Nova Recorrência'
+        recurring: 'Nova Recorrência',
+        users: 'Novo Usuário'
       };
       document.getElementById('cadastro-add-label').textContent = labels[subtab];
       renderCadastros();
@@ -823,7 +874,25 @@
     function openCurrentCadastroModal() {
       if (currentCadastroSubtab === 'accounts') openAccountModal();
       else if (currentCadastroSubtab === 'categories') openCategoryModal();
-      else openRecurringModal();
+      else if (currentCadastroSubtab === 'recurring') openRecurringModal();
+      else openUserModal();
+    }
+
+    function getUserInfo(userId) {
+      if (!userId) return { id: '', name: 'Todos', email: '', role: '', color: '#64748b', active: true };
+      return state.users.find(u => u.id === userId) || { id: userId, name: 'Usuário', email: '', role: 'Membro', color: '#64748b', active: true };
+    }
+
+    function getActiveUserLabel() {
+      if (state.activeUserId === 'all') return 'Todos os usuários';
+      return getUserInfo(state.activeUserId).name;
+    }
+
+    function setActiveUser(userId) {
+      state.activeUserId = userId;
+      saveState();
+      renderAll();
+      showToast(`Visualizando como: ${getActiveUserLabel()}`, 'info');
     }
 
     function getAccountInfo(accId) {
@@ -853,6 +922,11 @@
       document.getElementById('filter-account').innerHTML = `<option value="all">Todas as contas</option>${accOptions}`;
       document.getElementById('tx-account').innerHTML = accOptions;
       document.getElementById('rec-account').innerHTML = accOptions;
+
+      const userOptions = state.users.map(u => `<option value="${u.id}">${u.name} (${u.role})</option>`).join('');
+      document.getElementById('active-user-select').innerHTML = `<option value="all">Todos os usuários</option>${userOptions}`;
+      document.getElementById('active-user-select').value = state.activeUserId || 'all';
+      document.getElementById('tx-user').innerHTML = state.users.map(u => `<option value="${u.id}">${u.name}</option>`).join('');
     }
 
     function renderAll() {
@@ -1032,13 +1106,15 @@
 
       const tbody = document.getElementById('transactions-tbody');
       if (!filtered.length) {
-        tbody.innerHTML = `<tr><td colspan="6" class="px-5 py-8 text-center text-slate-500 text-sm">Nenhuma transação encontrada com os filtros atuais.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" class="px-5 py-8 text-center text-slate-500 text-sm">Nenhuma transação encontrada com os filtros atuais.</td></tr>`;
         return;
       }
 
       tbody.innerHTML = filtered.map(t => {
         const acc = getAccountInfo(t.account);
         const cat = getCategoryInfo(t.category);
+        const usr = t.userId ? getUserInfo(t.userId) : getUserInfo(state.users[0]?.id);
+        const initials = (usr.name || 'U').split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase();
         const isInc = t.type === 'income';
         return `
           <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition">
@@ -1050,6 +1126,12 @@
               </span>
             </td>
             <td class="px-5 py-3.5 text-slate-600 dark:text-slate-300 whitespace-nowrap">${acc.name}</td>
+            <td class="px-5 py-3.5 whitespace-nowrap">
+              <span class="inline-flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300">
+                <span class="w-5 h-5 rounded-full text-[9px] font-bold text-white flex items-center justify-center shrink-0" style="background-color: ${usr.color}">${initials}</span>
+                ${usr.name.split(' ')[0]}
+              </span>
+            </td>
             <td class="px-5 py-3.5 text-right font-semibold whitespace-nowrap ${isInc ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">
               ${isInc ? '+' : '-'} ${formatBRL(t.amount)}
             </td>
@@ -1161,6 +1243,106 @@
           </div>
         `;
       }).join('') || `<p class="text-sm text-slate-500 col-span-full text-center py-8">Nenhuma conta fixa / recorrência cadastrada.</p>`;
+
+      // 4. Users
+      const usrGrid = document.getElementById('users-grid');
+      if (usrGrid) {
+        usrGrid.innerHTML = state.users.map(u => {
+          const initials = (u.name || 'U').split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase();
+          const isCurrent = state.activeUserId === u.id;
+          return `
+            <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border ${isCurrent ? 'border-indigo-500 ring-1 ring-indigo-500/30' : 'border-slate-200 dark:border-slate-800'} shadow-sm flex flex-col justify-between gap-4">
+              <div class="flex items-start justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="w-11 h-11 rounded-full flex items-center justify-center text-white font-bold text-sm shrink-0 shadow-sm" style="background-color: ${u.color}">
+                    ${initials}
+                  </div>
+                  <div class="min-w-0">
+                    <h4 class="font-semibold text-sm truncate">${u.name}</h4>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">${u.email}</p>
+                    <div class="flex items-center gap-1.5 mt-1">
+                      <span class="text-[10px] px-1.5 py-0.5 rounded font-semibold bg-indigo-500/15 text-indigo-600 dark:text-indigo-400">${u.role}</span>
+                      <span class="text-[10px] px-1.5 py-0.5 rounded font-semibold ${u.active ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-slate-200 dark:bg-slate-700 text-slate-500'}">
+                        ${u.active ? 'Ativo' : 'Inativo'}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-1 shrink-0">
+                  <button onclick="openUserModal('${u.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-indigo-500 hover:bg-indigo-500/10 transition" title="Editar"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                  <button onclick="deleteUser('${u.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 transition" title="Excluir"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                </div>
+              </div>
+              <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                <button onclick="setActiveUser('${u.id}')" class="text-xs font-semibold ${isCurrent ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-500 hover:text-indigo-600'}">
+                  ${isCurrent ? '✓ Usuário ativo' : 'Selecionar como ativo'}
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('') || `<p class="text-sm text-slate-500 col-span-full text-center py-8">Nenhum usuário cadastrado.</p>`;
+      }
+    }
+
+    // User CRUD
+    function openUserModal(id = null) {
+      openModal('user-modal');
+      if (id) {
+        const u = state.users.find(x => x.id === id);
+        document.getElementById('user-modal-title').textContent = 'Editar Usuário';
+        document.getElementById('usr-id').value = u.id;
+        document.getElementById('usr-name').value = u.name;
+        document.getElementById('usr-email').value = u.email;
+        document.getElementById('usr-role').value = u.role;
+        document.getElementById('usr-color').value = u.color || '#6366f1';
+        document.getElementById('usr-active').checked = u.active !== false;
+      } else {
+        document.getElementById('user-modal-title').textContent = 'Novo Usuário';
+        document.getElementById('usr-id').value = '';
+        document.getElementById('usr-name').value = '';
+        document.getElementById('usr-email').value = '';
+        document.getElementById('usr-role').value = 'Membro';
+        document.getElementById('usr-color').value = '#10b981';
+        document.getElementById('usr-active').checked = true;
+      }
+    }
+
+    function saveUser(e) {
+      e.preventDefault();
+      const id = document.getElementById('usr-id').value;
+      const payload = {
+        id: id || 'usr_' + Date.now(),
+        name: document.getElementById('usr-name').value.trim(),
+        email: document.getElementById('usr-email').value.trim(),
+        role: document.getElementById('usr-role').value,
+        color: document.getElementById('usr-color').value,
+        active: document.getElementById('usr-active').checked
+      };
+      if (id) {
+        const idx = state.users.findIndex(u => u.id === id);
+        if (idx >= 0) state.users[idx] = payload;
+        showToast('Usuário atualizado!', 'success');
+      } else {
+        state.users.push(payload);
+        showToast('Usuário cadastrado!', 'success');
+      }
+      saveState();
+      closeModal('user-modal');
+      renderAll();
+    }
+
+    function deleteUser(id) {
+      if (state.users.length <= 1) {
+        showToast('Mantenha pelo menos um usuário cadastrado.', 'error');
+        return;
+      }
+      state.users = state.users.filter(u => u.id !== id);
+      if (state.activeUserId === id) {
+        state.activeUserId = state.users[0].id;
+      }
+      saveState();
+      renderAll();
+      showToast('Usuário removido.', 'info');
     }
 
     // Account CRUD
@@ -1457,12 +1639,14 @@
         document.getElementById('tx-date').value = tx.date;
         document.getElementById('tx-category').value = tx.category;
         document.getElementById('tx-account').value = tx.account;
+        document.getElementById('tx-user').value = tx.userId || state.users[0]?.id || '';
         setFormType(tx.type);
       } else {
         document.getElementById('modal-title').textContent = 'Nova Transação';
         document.getElementById('tx-id').value = '';
         document.getElementById('transaction-form').reset();
         document.getElementById('tx-date').value = new Date().toISOString().split('T')[0];
+        document.getElementById('tx-user').value = state.activeUserId !== 'all' ? state.activeUserId : (state.users[0]?.id || '');
         setFormType('expense');
       }
     }
@@ -1477,7 +1661,8 @@
         amount: parseFloat(document.getElementById('tx-amount').value),
         date: document.getElementById('tx-date').value,
         category: document.getElementById('tx-category').value,
-        account: document.getElementById('tx-account').value
+        account: document.getElementById('tx-account').value,
+        userId: document.getElementById('tx-user').value
       };
 
       if (id) {
@@ -1535,6 +1720,186 @@
       a.click();
       URL.revokeObjectURL(url);
       showToast(`Arquivo ${format.toUpperCase()} exportado!`, 'success');
+    }
+
+    // ========================== EXPORTAÇÃO EXCEL (.XLSX) ==========================
+    function exportToExcel() {
+      if (typeof XLSX === 'undefined') {
+        showToast('Biblioteca SheetJS não carregada. Verifique sua conexão.', 'error');
+        return;
+      }
+
+      const currentMonth = getMonthKey(0);
+      const totalBalance = state.accounts.reduce((sum, a) => sum + getAccountBalance(a.id), 0);
+      let monthIncome = 0;
+      let monthExpense = 0;
+      state.transactions.forEach(t => {
+        if (t.date.startsWith(currentMonth)) {
+          if (t.type === 'income') monthIncome += Number(t.amount);
+          else monthExpense += Number(t.amount);
+        }
+      });
+      const diff = monthIncome - monthExpense;
+      const savingsRate = monthIncome > 0 ? ((diff / monthIncome) * 100).toFixed(1) + '%' : '0%';
+      const todayStr = new Date().toLocaleString('pt-BR');
+
+      const wb = XLSX.utils.book_new();
+
+      // Sheet 1: Resumo
+      const resumoRows = [
+        { Indicador: 'Relatório', Valor: 'FinanFlow - Controle Financeiro Pessoal' },
+        { Indicador: 'Data da Exportação', Valor: todayStr },
+        { Indicador: 'Usuário Ativo', Valor: getActiveUserLabel() },
+        { Indicador: 'Saldo Consolidado', Valor: totalBalance },
+        { Indicador: 'Receitas do Mês', Valor: monthIncome },
+        { Indicador: 'Despesas do Mês', Valor: monthExpense },
+        { Indicador: 'Resultado do Mês', Valor: diff },
+        { Indicador: 'Taxa de Poupança', Valor: savingsRate },
+      ];
+      const wsResumo = XLSX.utils.json_to_sheet(resumoRows);
+      wsResumo['!cols'] = [{ wch: 24 }, { wch: 36 }];
+      XLSX.utils.book_append_sheet(wb, wsResumo, 'Resumo');
+
+      // Sheet 2: Transações
+      const txRows = [...state.transactions]
+        .sort((a, b) => b.date.localeCompare(a.date))
+        .map(t => ({
+          Data: formatDateBR(t.date),
+          Descrição: t.desc,
+          Categoria: getCategoryInfo(t.category).name,
+          Conta: getAccountInfo(t.account).name,
+          Usuário: getUserInfo(t.userId || state.users[0]?.id).name,
+          Tipo: t.type === 'income' ? 'Receita' : 'Despesa',
+          Valor: Number(t.amount),
+          Status: 'Concluída'
+        }));
+      const wsTx = XLSX.utils.json_to_sheet(txRows);
+      wsTx['!cols'] = [{ wch: 12 }, { wch: 28 }, { wch: 16 }, { wch: 18 }, { wch: 20 }, { wch: 10 }, { wch: 14 }, { wch: 12 }];
+      XLSX.utils.book_append_sheet(wb, wsTx, 'Transações');
+
+      // Sheet 3: Contas
+      const accRows = state.accounts.map(a => ({
+        Nome: a.name,
+        Tipo: a.type,
+        'Saldo Inicial': Number(a.initialBalance || 0),
+        'Saldo Atual': getAccountBalance(a.id)
+      }));
+      const wsAcc = XLSX.utils.json_to_sheet(accRows);
+      wsAcc['!cols'] = [{ wch: 22 }, { wch: 18 }, { wch: 16 }, { wch: 16 }];
+      XLSX.utils.book_append_sheet(wb, wsAcc, 'Contas');
+
+      // Sheet 4: Usuários
+      const usrRows = state.users.map(u => ({
+        Nome: u.name,
+        'E-mail': u.email,
+        Perfil: u.role,
+        Status: u.active ? 'Ativo' : 'Inativo'
+      }));
+      const wsUsr = XLSX.utils.json_to_sheet(usrRows);
+      wsUsr['!cols'] = [{ wch: 24 }, { wch: 28 }, { wch: 16 }, { wch: 10 }];
+      XLSX.utils.book_append_sheet(wb, wsUsr, 'Usuários');
+
+      const filename = `finanflow-relatorio-${new Date().toISOString().split('T')[0]}.xlsx`;
+      XLSX.writeFile(wb, filename);
+      showToast('Planilha Excel (.xlsx) exportada com sucesso!', 'success');
+    }
+
+    // ========================== EXPORTAÇÃO PDF ==========================
+    function exportToPDF() {
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        showToast('Biblioteca jsPDF não carregada. Verifique sua conexão.', 'error');
+        return;
+      }
+
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+
+      const currentMonth = getMonthKey(0);
+      const totalBalance = state.accounts.reduce((sum, a) => sum + getAccountBalance(a.id), 0);
+      let monthIncome = 0;
+      let monthExpense = 0;
+      state.transactions.forEach(t => {
+        if (t.date.startsWith(currentMonth)) {
+          if (t.type === 'income') monthIncome += Number(t.amount);
+          else monthExpense += Number(t.amount);
+        }
+      });
+      const diff = monthIncome - monthExpense;
+      const savingsRate = monthIncome > 0 ? Math.round((diff / monthIncome) * 100) : 0;
+
+      // Cabeçalho
+      doc.setFillColor(79, 70, 229);
+      doc.rect(0, 0, 210, 28, 'F');
+      doc.setTextColor(255, 255, 255);
+      doc.setFontSize(16);
+      doc.setFont(undefined, 'bold');
+      doc.text('FinanFlow - Relatório Financeiro', 14, 13);
+      doc.setFontSize(9);
+      doc.setFont(undefined, 'normal');
+      doc.text(`Gerado em: ${new Date().toLocaleString('pt-BR')}  |  Usuário: ${getActiveUserLabel()}`, 14, 21);
+
+      // Caixa de KPIs
+      doc.setTextColor(30, 41, 59);
+      doc.setFillColor(248, 250, 252);
+      doc.setDrawColor(226, 232, 240);
+      doc.roundedRect(14, 34, 182, 22, 3, 3, 'FD');
+
+      const kpis = [
+        { label: 'Saldo Consolidado', val: formatBRL(totalBalance), x: 20 },
+        { label: 'Receitas (Mês)', val: formatBRL(monthIncome), x: 66 },
+        { label: 'Despesas (Mês)', val: formatBRL(monthExpense), x: 112 },
+        { label: 'Taxa de Poupança', val: `${savingsRate}%`, x: 158 }
+      ];
+      kpis.forEach(k => {
+        doc.setFontSize(8);
+        doc.setTextColor(100, 116, 139);
+        doc.setFont(undefined, 'normal');
+        doc.text(k.label, k.x, 42);
+        doc.setFontSize(11);
+        doc.setTextColor(15, 23, 42);
+        doc.setFont(undefined, 'bold');
+        doc.text(k.val, k.x, 49);
+      });
+
+      // Tabela de Transações
+      const bodyRows = [...state.transactions]
+        .sort((a, b) => b.date.localeCompare(a.date))
+        .map(t => [
+          formatDateBR(t.date),
+          t.desc,
+          getCategoryInfo(t.category).name,
+          getAccountInfo(t.account).name,
+          getUserInfo(t.userId || state.users[0]?.id).name.split(' ')[0],
+          `${t.type === 'income' ? '+' : '-'} ${formatBRL(t.amount)}`
+        ]);
+
+      doc.autoTable({
+        startY: 62,
+        head: [['Data', 'Descrição', 'Categoria', 'Conta', 'Usuário', 'Valor']],
+        body: bodyRows,
+        theme: 'striped',
+        headStyles: { fillColor: [79, 70, 229], textColor: 255, fontSize: 8.5, fontStyle: 'bold' },
+        styles: { fontSize: 8, cellPadding: 2.5 },
+        columnStyles: {
+          5: { halign: 'right', fontStyle: 'bold' }
+        },
+        didParseCell: function (data) {
+          if (data.section === 'body' && data.column.index === 5) {
+            const val = String(data.cell.raw || '');
+            data.cell.styles.textColor = val.startsWith('+') ? [16, 185, 129] : [225, 29, 72];
+          }
+        },
+        didDrawPage: function (data) {
+          const pageCount = doc.internal.getNumberOfPages();
+          doc.setFontSize(8);
+          doc.setTextColor(148, 163, 184);
+          doc.text(`Página ${data.pageNumber} de ${pageCount} • FinanFlow`, 14, doc.internal.pageSize.height - 8);
+        }
+      });
+
+      const filename = `finanflow-relatorio-${new Date().toISOString().split('T')[0]}.pdf`;
+      doc.save(filename);
+      showToast('Relatório PDF exportado com sucesso!', 'success');
     }
 
     function importJSON(event) {
